@@ -1,0 +1,36 @@
+
+name: Build BESTIE AI APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          mkdir -p buildsrc
+          unzip -q BESTIE_AI_Android_Project_Fixed.zip -d buildsrc
+
+      - name: Build APK
+        run: |
+          cd buildsrc
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BESTIE-AI-debug-APK
+          path: buildsrc/**/build/outputs/apk/debug/*.apk
+          
